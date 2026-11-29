@@ -41,11 +41,11 @@ The binary is built on Ubuntu 26.04 and needs glibc 2.43. Earlier Ubuntu release
 
 ## Install
 
-Download `velvet-cam-1.3.3.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
+Download `velvet-cam-1.3.4.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
 
 ```bash
-tar xf velvet-cam-1.3.3.tar.gz
-cd velvet-cam-1.3.3
+tar xf velvet-cam-1.3.4.tar.gz
+cd velvet-cam-1.3.4
 sudo ./install.sh
 ```
 
