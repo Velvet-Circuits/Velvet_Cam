@@ -43,11 +43,11 @@ The binary is built on Ubuntu 26.04 and needs glibc 2.43. Earlier Ubuntu release
 
 ## Install
 
-Download `velvet-cam-1.3.4.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
+Download `velvet-cam-1.3.5.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
 
 ```bash
-tar xf velvet-cam-1.3.4.tar.gz
-cd velvet-cam-1.3.4
+tar xf velvet-cam-1.3.5.tar.gz
+cd velvet-cam-1.3.5
 sudo ./install.sh
 ```
 
@@ -228,3 +228,5 @@ In SRT output, NDI tally does not arrive, so the LEDs and the on-air contact sta
 ## Updates
 
 Under **Settings → Maintenance**, Velvet Cam checks the releases in this repository. The check talks to GitHub from the program itself, so the camera computer does not need `curl`. The archive is named `velvet-cam-<version>.tar.gz`. An update replaces the program in `/opt/velvet-cam` and restarts the service.
+
+From 1.3.5 the download keeps GitHub's signed file address intact. A computer still on 1.3.3 or 1.3.4 cannot use this button to install a newer build: install the archive by hand, then later updates can use the button.
