@@ -17,7 +17,7 @@ Around the encode:
 
 - **Local preview** shows the SDI input full screen on the encoder’s display. The window opens only while the encode is running.
 - **NDI return** draws a chosen NDI source on that same window: full screen, or as a picture-in-picture at half or quarter size in one corner.
-- **Intercom** plays an NDI audio source, or a WebRTC party bus, on a headset or speakers, and sends the microphone back as talkback. Talkback is gated by press-to-talk.
+- **Intercom** plays an NDI audio source, or a WebRTC party bus, on a headset or speakers, and sends the microphone back as talkback. Talkback is gated by press-to-talk. WebRTC listen stays on the headset clock, so delay does not keep growing during a long session.
 - **Arduino / XIAO** lights program and preview tally LEDs, closes an on-air contact while program tally is on, and reads a hardware press-to-talk button.
 - **Sessions** store the encode, the return, and the intercom on the encoder. One session can be the configuration loaded at startup.
 
@@ -43,11 +43,11 @@ The binary is built on Ubuntu 26.04 and needs glibc 2.43. Earlier Ubuntu release
 
 ## Install
 
-Download `velvet-cam-1.3.5.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
+Download `velvet-cam-1.3.6.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
 
 ```bash
-tar xf velvet-cam-1.3.5.tar.gz
-cd velvet-cam-1.3.5
+tar xf velvet-cam-1.3.6.tar.gz
+cd velvet-cam-1.3.6
 sudo ./install.sh
 ```
 
@@ -151,10 +151,10 @@ The quadrants are top-left, top-right, bottom-left, and bottom-right. They are u
 
 The left panel is the connection. The right panel is press-to-talk.
 
-Enable talkback, choose the backend, and press **Apply & connect**.
+Enable talkback, choose the backend, and press **Apply & connect**. **Restart intercom** stops the current session and connects again with the saved settings. Use it when listen delay has grown or the party line is stuck. The button is unavailable while intercom is off. **Apply & connect** does not reconnect if the WebRTC settings have not changed.
 
 - **NDI** listens to one NDI audio source and publishes the microphone as an NDI source. The default name is `Velvet-Cam-Talkback`. Listen is separate from the video return: the overlay never plays into the headset.
-- **WebRTC** joins a party-line server. The server URL and the user are required while intercom is on. The password is write-only; leave it blank to keep the saved one. The bus is optional and defaults to the first party bus assigned to that user. **Normalize** levels your talk for others. **Dim** lowers headset listen by about 15 dB while you talk. Both apply as soon as you change them, once the session is connected.
+- **WebRTC** joins a party-line server. The server URL and the user are required while intercom is on. The password is write-only; leave it blank to keep the saved one. The bus is optional and defaults to the first party bus assigned to that user. **Normalize** levels your talk for others. **Dim** lowers headset listen by about 15 dB while you talk. Both apply as soon as you change them, once the session is connected. Listen is played on the headset clock with a short jitter buffer, so delay stays bounded.
 
 Playback and the microphone are ALSA devices, or the system default. **PTT mode** is **Hold to talk** or **Toggle**.
 
