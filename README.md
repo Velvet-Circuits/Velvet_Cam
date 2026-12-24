@@ -43,11 +43,11 @@ The binary is built on Ubuntu 26.04 and needs glibc 2.43. Earlier Ubuntu release
 
 ## Install
 
-Download `velvet-cam-1.3.7.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
+Download `velvet-cam-1.3.8.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
 
 ```bash
-tar xf velvet-cam-1.3.7.tar.gz
-cd velvet-cam-1.3.7
+tar xf velvet-cam-1.3.8.tar.gz
+cd velvet-cam-1.3.8
 sudo ./install.sh
 ```
 
@@ -104,7 +104,7 @@ The landing page. A greeting says whether an encode exists, is running, or needs
 
 **Active encode** shows the output name, an Encoding or Stopped badge, whether the SDI signal is locked, and the route, video format, audio channel count, and receiver count (or the SRT link state).
 
-**System health** lists the NDI runtime, the DeckLink input, the test pattern, the return overlay, and the intercom. Faults appear under that list: NDI library not ready, a DeckLink scan failure, a duplex-inactive port, a capture fault, missing SDI, an SRT error, a test-pattern error, or a warning that no NDI receiver is connected.
+**System health** lists the NDI runtime, the DeckLink input, the lost frames, the test pattern, the return overlay, and the intercom. Faults appear under that list: NDI library not ready, a DeckLink scan failure, a duplex-inactive port, a capture fault, frames lost in the last minute, missing SDI, an SRT error, a test-pattern error, or a warning that no NDI receiver is connected.
 
 **Production tools** jumps to local preview, intercom, or Settings → Sessions.
 
@@ -116,6 +116,8 @@ Two cards. Each has **Configure** and **Start** / **Stop**. Start and Stop on th
 
 - NDI shows the source name and how many receivers are connected. The footer shows **PGM** and **PVW**. A lit badge means that tally is on.
 - SRT shows the caller or listener address, the codec, the bitrate, and the link state (`connected`, `connecting`, `waiting for a receiver`, `listening`). While connected it also shows format, round-trip time, send rate, and lost, retransmitted, and dropped packets. Tally reads “Not available on SRT”.
+
+While encoding, the card counts the frames since the last start: captured, sent to NDI, and lost, with the time of the last loss. Lost frames are split into frames the DeckLink skipped, frames dropped in the encode queue, and unreadable frames. These are losses inside the encoder. To test the network as well, see [Check for lost frames](#check-for-lost-frames).
 
 **Test pattern.** A second card for the synthetic NDI source. It shows the pattern name, the format, the NDI name, the receiver count, and the audio. **Configure** sets the NDI name and groups, the raster, the pattern, and a 48 kHz test tone. Patterns include SMPTE and EBU bars, ramps, staircase, crosshatch, checkerboard, multiburst, zone plate, solid colour, HDR bars, and animated A/V sync, moving box, and noise. A zone plate can be grayscale, chroma, or RGB. Saving keeps the generator on air if it is already running.
 
@@ -242,7 +244,7 @@ ndi-frame-check --source "Velvet-Cam" --seconds 3600
 
 Run it on another computer to test the network as well. That computer needs Ubuntu 26.04, but not Velvet Cam: extract the release archive and run `./bin/ndi-frame-check` from it. Connect to Velvet Cam directly, because mixers and converters may remove the numbers. The check works on NDI, not on SRT.
 
-Velvet Cam also logs the frames it drops itself, and a summary when the encode stops:
+The dashboard shows the frames Velvet Cam itself lost. They are also in the log, with a summary when the encode stops:
 
 ```bash
 journalctl -u velvet-cam | grep -E "dropped frames|frame summary"
