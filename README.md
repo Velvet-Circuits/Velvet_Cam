@@ -43,11 +43,11 @@ The binary is built on Ubuntu 26.04 and needs glibc 2.43. Earlier Ubuntu release
 
 ## Install
 
-Download `velvet-cam-1.3.6.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
+Download `velvet-cam-1.3.7.tar.gz` from the [releases](https://github.com/Velvet-Circuits/Velvet_Cam/releases/latest).
 
 ```bash
-tar xf velvet-cam-1.3.6.tar.gz
-cd velvet-cam-1.3.6
+tar xf velvet-cam-1.3.7.tar.gz
+cd velvet-cam-1.3.7
 sudo ./install.sh
 ```
 
@@ -225,8 +225,33 @@ Holding the hardware button turns talkback on. Releasing it leaves a talk latch 
 
 In SRT output, NDI tally does not arrive, so the LEDs and the on-air contact stay off. Press-to-talk and the intercom keep working.
 
+## Check for lost frames
+
+Every NDI frame carries a sequence number and, when the camera sends it, the SDI timecode. A gap in the numbers is a lost frame. `ndi-frame-check` receives the source and reports each gap:
+
+```bash
+ndi-frame-check --list
+ndi-frame-check --source "Velvet-Cam" --seconds 3600
+```
+
+```text
+16:10:27  MISSING 6 frame(s): between n=645 (06:58:29:05.2) and n=652 (06:58:29:09.1)
+```
+
+`--source` takes the full NDI name or a part of it. At 50p and 60p two frames share one timecode value; `.1` and `.2` tell them apart. Without `--seconds` it runs until Ctrl+C. The exit code is 0 with no missing frames, 1 with missing frames, and 2 when nothing could be checked.
+
+Run it on another computer to test the network as well. That computer needs Ubuntu 26.04, but not Velvet Cam: extract the release archive and run `./bin/ndi-frame-check` from it. Connect to Velvet Cam directly, because mixers and converters may remove the numbers. The check works on NDI, not on SRT.
+
+Velvet Cam also logs the frames it drops itself, and a summary when the encode stops:
+
+```bash
+journalctl -u velvet-cam | grep -E "dropped frames|frame summary"
+```
+
 ## Updates
 
 Under **Settings → Maintenance**, Velvet Cam checks the releases in this repository. The check talks to GitHub from the program itself, so the camera computer does not need `curl`. The archive is named `velvet-cam-<version>.tar.gz`. An update replaces the program in `/opt/velvet-cam` and restarts the service.
 
 From 1.3.5 the download keeps GitHub's signed file address intact. A computer still on 1.3.3 or 1.3.4 cannot use this button to install a newer build: install the archive by hand, then later updates can use the button.
+
+An online update from 1.3.6 or earlier installs the new encoder but not the `ndi-frame-check` command. To add it, run `sudo ./install.sh` from the archive once.
